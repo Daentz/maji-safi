@@ -12,38 +12,49 @@ header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 18px
 header b{font-size:20px;flex:1;display:flex;align-items:center;gap:8px}header button{background:rgba(255,255,255,.2);color:inherit;border:1px solid rgba(255,255,255,.5);padding:5px 12px}
 nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:1100px;margin:-22px auto 0;padding:0 14px}
 nav button{background:var(--c);color:var(--t);border:1px solid var(--b);border-radius:99px;box-shadow:var(--sh)}nav .on{background:var(--p);color:var(--pt);border-color:var(--p)}
-main,#out{max-width:1100px;margin:auto;padding:14px}
-.split{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;align-items:start}
-@media(max-width:820px){.split{grid-template-columns:1fr}}
-.card,form{background:var(--c);border:1px solid var(--b);border-radius:16px;box-shadow:var(--sh);padding:18px;margin:0 0 14px}
-.hero{text-align:center}.hero form{box-shadow:none;border:0;padding:0;text-align:left}.logo{font-size:54px}
-.banner{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid var(--b)}
-.hq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
-.hq-item{background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:11px 13px;font-size:13.5px}
-.hq-item b{color:var(--p);display:block;font-size:15px;margin-bottom:2px}
+main,#out{max-width:1040px;margin:auto;padding:18px 14px}
+.welcome-stack{display:flex;flex-direction:column;gap:22px}
+.showcase{background:var(--c);border:1px solid var(--b);border-radius:20px;box-shadow:var(--sh);padding:22px;text-align:center}
+.showcase-title{margin:0 0 4px;font-size:26px;letter-spacing:-.3px}
+.showcase-sub{margin:0 0 18px;color:var(--m);font-size:15px}
+.showcase-media{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch}
+.showcase-media.dual{grid-template-columns:1.1fr 1fr}
+@media(max-width:780px){.showcase-media.dual{grid-template-columns:1fr}}
+.banner-box{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--b);min-height:195px;background:linear-gradient(135deg,rgba(11,134,179,.12),rgba(20,192,201,.18))}
+.banner-box img{width:100%;height:100%;max-height:225px;object-fit:cover;display:block}
+.banner-cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(5,20,30,.82));color:#fff;font-size:13px;text-align:left}
+.sim-wrap{position:relative;width:100%;height:215px;border-radius:14px;overflow:hidden;border:1px solid var(--b);background:radial-gradient(circle at 50% 25%,#132c3d,#07131c);box-shadow:inset 0 0 24px rgba(0,0,0,.6);cursor:pointer}
+.sim-wrap canvas{width:100%;height:100%;display:block}
+.sim-badge{position:absolute;bottom:9px;right:10px;background:rgba(7,19,28,.75);color:#9ee8ff;border:1px solid rgba(60,184,230,.35);backdrop-filter:blur(4px);font-size:11.5px;padding:4px 10px;border-radius:99px;pointer-events:none;letter-spacing:.3px}
+.auth-box{max-width:520px;width:100%;margin:0 auto}
+.auth-box form{box-shadow:none;border:0;padding:0;margin:0}
+.card,form{background:var(--c);border:1px solid var(--b);border-radius:16px;box-shadow:var(--sh);padding:20px;margin:0 0 14px}
+.hq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.hq-item{background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.hq-item b{color:var(--p);display:block;font-size:15px;margin-bottom:3px}
 .r-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--b);padding-bottom:10px;margin-bottom:12px}
 .r-logo{height:48px;width:48px;object-fit:contain;border-radius:8px}
 .h-logo{height:28px;width:28px;object-fit:contain;border-radius:6px;background:#fff;padding:2px}
 .sms-box{background:var(--bg);border:1px dashed var(--p);border-radius:10px;padding:12px;margin:12px 0;font-size:13.5px}
-label{display:block;margin:10px 0;font-size:14px;color:var(--m)}
-input,select,textarea{display:block;width:100%;padding:10px;margin-top:4px;font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:10px}
+label{display:block;margin:11px 0;font-size:14px;color:var(--m)}
+input,select,textarea{display:block;width:100%;padding:10px 12px;margin-top:5px;font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:10px}
 .ck{display:flex;gap:8px;align-items:flex-start}.ck input{width:auto;margin-top:5px}
 button{font:inherit;padding:10px 18px;border:0;border-radius:10px;background:linear-gradient(120deg,var(--p),var(--p2));color:var(--pt);cursor:pointer;font-weight:600}
-button.s{padding:4px 12px;font-size:13px}button.o{background:none;color:var(--p);border:1px solid var(--p)}button.bad{background:var(--bad);color:#fff}form>button{margin-top:6px}
+button.s{padding:4px 12px;font-size:13px}button.o{background:none;color:var(--p);border:1px solid var(--p)}button.bad{background:var(--bad);color:#fff}form>button{margin-top:8px;width:100%}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.g .st{margin:0;font-size:26px}.st small{display:block;font-size:13px;color:var(--m)}.st b{display:block;font-size:22px}
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:left;font-size:14px}th{color:var(--m);font-weight:600}
 .bd{padding:2px 10px;border-radius:99px;font-size:12px;border:1px solid}.bd.ok{color:var(--ok)}.bd.bad{color:var(--bad)}.bd.wn{color:var(--wn)}
 .big{font-size:24px}.m{color:var(--m)}h1,h2,h3{margin:4px 0 8px}.nt{border-left:4px solid var(--p2);padding:6px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;padding:12px;border-radius:10px;background:var(--c);border:2px solid;box-shadow:var(--sh);z-index:99}
 #msg.ok{border-color:var(--ok);color:var(--ok)}#msg.bad{border-color:var(--bad);color:var(--bad)}
-footer{max-width:1100px;margin:auto;padding:0 16px 80px;color:var(--m);font-size:13px}
+footer{max-width:1040px;margin:auto;padding:0 16px 80px;color:var(--m);font-size:13px;text-align:center}
 @media print{header,nav,button,form,footer,#msg,.no-print{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
 <header><b id="brand">💧 Maji Safi Water Utility</b><span id="who"></span><button onclick="th()" title="Light / dark">🌓</button><button id="lo" hidden onclick="ses=null;tab='';render()">Logout</button></header>
 <nav id="nav"></nav><main id="app"></main><div id="out"></div><div id="msg" hidden></div>
 <footer>Data is saved in this browser on this device only: use Admin → Backup to keep a copy. Passwords are stored as SHA-256 hashes.</footer>
 <script>
-const K='majisafi',MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');let S=null,ses=null,tab='',fails=0;
+const K='majisafi',MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');let S=null,ses=null,tab='',fails=0,simRAF=null,simFlow=false;
 const DEFAULT_HQS=[
 {id:1,city:'Nairobi HQ',addr:'Kampala Rd, Off Enterprise Rd, Industrial Area (P.O. Box 30656-00100)',ph:'+254 703 080 000'},
 {id:2,city:'Mombasa Regional HQ',addr:'Mikindani St, Off Nkrumah Rd, Mombasa Island',ph:'+254 714 906 091'},
@@ -87,7 +98,236 @@ const hist=a=>{const r=S.tx.filter(t=>t.a==a).reverse();return'<h3>Transaction h
 const rows=r=>`<div class="w"><table>${r.map(x=>`<tr><th>${x[0]}<td>${e(x[1])}`).join('')}</table></div>`;
 const notes=()=>S.notes.length?'<div class="card"><h3>📢 Notices</h3>'+S.notes.slice(0,3).map(n=>`<div class="nt">${e(n.t)}<br><small class="m">${e(n.d)}</small></div>`).join('')+'</div>':'';
 const rq=r=>`<div class="w"><table><tr><th>Date<th>Account<th>Type<th>Details<th>Status<th>${r.map(x=>`<tr><td>${e(x.d)}<td>${e(x.a)}<td>${e(x.ty)}<td>${e(x.tx)}<td><span class="bd ${x.st=='Open'?'wn':'ok'}">${x.st}</span><td>${(ses.r=='s'||ses.r=='a')&&x.st=='Open'?`<button class="s" onclick="resolve(${x.id})">Resolve</button>`:''}`).join('')}</table></div>`;
-const hqBoard=()=>`<div class="card"><h3>🇰🇪 Regional Headquarters Across Major Cities in Kenya</h3><p class="m">Visit or contact any of our regional offices for physical assistance, new meter connections, and emergency support.</p><div class="hq-grid">${S.hqs.length?S.hqs.map(h=>`<div class="hq-item"><b>📍 ${e(h.city)}</b><div>${e(h.addr)}</div><div style="margin-top:4px;font-weight:600">📞 ${e(h.ph)}</div></div>`).join(''):'<p class="m">No headquarters listed yet.</p>'}</div></div>`;
+const hqBoard=()=>`<div class="card"><h3>🇰🇪 Regional Headquarters Across Major Cities in Kenya</h3><p class="m">Visit or contact any of our regional offices for physical assistance, new meter connections, and emergency support.</p><div class="hq-grid">${S.hqs.length?S.hqs.map(h=>`<div class="hq-item"><b>📍 ${e(h.city)}</b><div>${e(h.addr)}</div><div style="margin-top:5px;font-weight:600">📞 ${e(h.ph)}</div></div>`).join(''):'<p class="m">No headquarters listed yet.</p>'}</div></div>`;
+
+function startWaterSim(){
+if(simRAF)cancelAnimationFrame(simRAF);
+const cv=$('waterSim');if(!cv)return;
+const ctx=cv.getContext('2d');
+let w=0,h=0,t=0;
+const bubbles=[],drops=[],splashes=[],ripples=[];
+for(let i=0;i<48;i++)bubbles.push({x:Math.random()*450,y:(Math.random()-.5)*22,r:.8+Math.random()*2.3,sp:1.2+Math.random()*2.5,a:.2+Math.random()*.55});
+let swell=0,dripCooldown=0;
+
+function resize(){
+const r=cv.getBoundingClientRect();
+const dpr=Math.min(window.devicePixelRatio||1,2);
+w=cv.width=Math.max(300,Math.floor(r.width*dpr));
+h=cv.height=Math.max(180,Math.floor(r.height*dpr));
+ctx.setTransform(dpr,0,0,dpr,0,0);
+w=r.width||460;h=r.height||215;
+}
+resize();
+
+function drawDropShape(x,y,rx,ry,neck){
+ctx.save();
+ctx.beginPath();
+if(neck>0){
+ctx.moveTo(x-rx*.55,y-ry-neck);
+ctx.bezierCurveTo(x-rx*.2,y-ry-neck*.3,x-rx,y-ry*.2,x-rx,y);
+ctx.arc(x,y,rx,Math.PI,0,true);
+ctx.bezierCurveTo(x+rx,y-ry*.2,x+rx*.2,y-ry-neck*.3,x+rx*.55,y-ry-neck);
+ctx.closePath();
+}else{
+ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+}
+const g=ctx.createRadialGradient(x-rx*.3,y-ry*.3,rx*.1,x,y,Math.max(rx,ry)*1.15);
+g.addColorStop(0,'rgba(255,255,255,0.95)');
+g.addColorStop(0.28,'rgba(175,238,255,0.72)');
+g.addColorStop(0.75,'rgba(22,165,215,0.58)');
+g.addColorStop(1,'rgba(8,95,140,0.85)');
+ctx.fillStyle=g;
+ctx.fill();
+ctx.strokeStyle='rgba(225,250,255,0.65)';
+ctx.lineWidth=0.8;
+ctx.stroke();
+ctx.beginPath();
+ctx.ellipse(x-rx*.32,y-ry*.28,rx*.22,ry*.32,-0.4,0,Math.PI*2);
+ctx.fillStyle='rgba(255,255,255,0.92)';
+ctx.fill();
+ctx.beginPath();
+ctx.arc(x+rx*.15,y+ry*.38,rx*.32,0,Math.PI);
+ctx.fillStyle='rgba(190,248,255,0.55)';
+ctx.fill();
+ctx.restore();
+}
+
+function frame(){
+t+=0.032;
+ctx.clearRect(0,0,w,h);
+
+const bg=ctx.createLinearGradient(0,0,0,h);
+bg.addColorStop(0,'#0b1d29');bg.addColorStop(0.75,'#091722');bg.addColorStop(1,'#061018');
+ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+const pipeY=74,nozzleX=122,nozzleY=112,basinY=h-22;
+
+const pStart=155,pEnd=w+10,pRad=16;
+ctx.save();
+ctx.beginPath();ctx.rect(pStart,pipeY-pRad,pEnd-pStart,pRad*2);ctx.clip();
+
+const wg=ctx.createLinearGradient(0,pipeY-pRad,0,pipeY+pRad);
+wg.addColorStop(0,'#0a587a');wg.addColorStop(0.35,'#19a8d8');wg.addColorStop(0.7,'#0e79a3');wg.addColorStop(1,'#06374f');
+ctx.fillStyle=wg;ctx.fillRect(pStart,pipeY-pRad,pEnd-pStart,pRad*2);
+
+const speed=simFlow?4.8:1.85;
+for(let layer=0;layer<3;layer++){
+ctx.beginPath();
+for(let x=pStart;x<=pEnd;x+=8){
+const y=pipeY+Math.sin(x*0.045-t*speed*(1+layer*0.35)+layer*2)*5.5;
+x==pStart?ctx.moveTo(x,y):ctx.lineTo(x,y);
+}
+ctx.strokeStyle=layer==0?'rgba(195,248,255,0.42)':'rgba(95,215,245,0.28)';
+ctx.lineWidth=layer==0?3.5:2;
+ctx.stroke();
+}
+
+for(const b of bubbles){
+b.x+=b.sp*(simFlow?2.3:1);
+if(b.x>pEnd-pStart){b.x=0;b.y=(Math.random()-.5)*(pRad*1.5);}
+const bx=pStart+b.x,by=pipeY+b.y+Math.sin(t*3+b.x*0.05)*1.5;
+ctx.beginPath();ctx.arc(bx,by,b.r,0,Math.PI*2);
+ctx.fillStyle=`rgba(230,252,255,${b.a})`;ctx.fill();
+ctx.beginPath();ctx.arc(bx-b.r*.3,by-b.r*.3,b.r*.35,0,Math.PI*2);
+ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fill();
+}
+
+const gl=ctx.createLinearGradient(0,pipeY-pRad,0,pipeY+pRad);
+gl.addColorStop(0,'rgba(255,255,255,0.55)');
+gl.addColorStop(0.18,'rgba(255,255,255,0.12)');
+gl.addColorStop(0.85,'rgba(255,255,255,0.03)');
+gl.addColorStop(1,'rgba(160,235,255,0.38)');
+ctx.fillStyle=gl;ctx.fillRect(pStart,pipeY-pRad,pEnd-pStart,pRad*2);
+ctx.restore();
+
+ctx.strokeStyle='rgba(190,235,250,0.45)';ctx.lineWidth=1.2;
+ctx.beginPath();ctx.moveTo(pStart,pipeY-pRad);ctx.lineTo(pEnd,pipeY-pRad);
+ctx.moveTo(pStart,pipeY+pRad);ctx.lineTo(pEnd,pipeY+pRad);ctx.stroke();
+
+const metG=ctx.createLinearGradient(0,pipeY-18,0,pipeY+18);
+metG.addColorStop(0,'#455866');metG.addColorStop(0.28,'#cfdbe3');metG.addColorStop(0.55,'#788c99');metG.addColorStop(0.85,'#2f3e47');metG.addColorStop(1,'#526673');
+ctx.fillStyle=metG;
+ctx.fillRect(0,pipeY-15,105,30);
+
+ctx.beginPath();
+ctx.moveTo(85,pipeY-15);
+ctx.quadraticCurveTo(136,pipeY-15,136,nozzleY-6);
+ctx.lineTo(108,nozzleY-6);
+ctx.quadraticCurveTo(108,pipeY+15,85,pipeY+15);
+ctx.closePath();
+ctx.fill();
+
+ctx.fillStyle='#5c707d';ctx.fillRect(93,pipeY-34,10,20);
+const vG=ctx.createLinearGradient(72,0,124,0);
+vG.addColorStop(0,'#0b86b3');vG.addColorStop(0.5,'#3ce3eb');vG.addColorStop(1,'#085b7a');
+ctx.fillStyle=vG;
+ctx.beginPath();ctx.roundRect(72,pipeY-40,52,8,4);ctx.fill();
+
+const cG=ctx.createLinearGradient(0,pipeY-21,0,pipeY+21);
+cG.addColorStop(0,'#3b4b54');cG.addColorStop(0.3,'#dce7ed');cG.addColorStop(0.65,'#6b7e8a');cG.addColorStop(1,'#29353d');
+ctx.fillStyle=cG;
+ctx.beginPath();ctx.roundRect(140,pipeY-21,22,42,3);ctx.fill();
+ctx.strokeStyle='rgba(0,0,0,0.45)';ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(147,pipeY-21);ctx.lineTo(147,pipeY+21);ctx.moveTo(155,pipeY-21);ctx.lineTo(155,pipeY+21);ctx.stroke();
+
+ctx.fillStyle=cG;
+ctx.beginPath();ctx.roundRect(105,nozzleY-8,34,10,2);ctx.fill();
+ctx.beginPath();ctx.moveTo(106,nozzleY-3);ctx.lineTo(138,nozzleY-3);ctx.stroke();
+
+const basG=ctx.createLinearGradient(0,basinY-4,0,h);
+basG.addColorStop(0,'rgba(24,175,222,0.55)');
+basG.addColorStop(0.4,'rgba(11,115,158,0.75)');
+basG.addColorStop(1,'rgba(5,45,68,0.95)');
+ctx.fillStyle=basG;
+ctx.beginPath();
+ctx.moveTo(0,basinY);
+for(let x=0;x<=w;x+=10){
+const wy=basinY+Math.sin(x*0.04+t*2)*1.4;
+ctx.lineTo(x,wy);
+}
+ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+
+for(let i=ripples.length-1;i>=0;i--){
+const rp=ripples[i];
+rp.rx+=1.35;rp.a*=0.94;
+if(rp.a<0.02){ripples.splice(i,1);continue;}
+ctx.beginPath();ctx.ellipse(rp.x,basinY+2,rp.rx,rp.rx*0.24,0,0,Math.PI*2);
+ctx.strokeStyle=`rgba(195,248,255,${rp.a})`;ctx.lineWidth=1.2;ctx.stroke();
+}
+
+if(simFlow){
+const stG=ctx.createLinearGradient(nozzleX-8,0,nozzleX+8,0);
+stG.addColorStop(0,'rgba(25,175,225,0.65)');
+stG.addColorStop(0.35,'rgba(225,252,255,0.9)');
+stG.addColorStop(0.7,'rgba(18,150,205,0.75)');
+stG.addColorStop(1,'rgba(10,95,140,0.65)');
+ctx.fillStyle=stG;
+ctx.beginPath();
+ctx.moveTo(nozzleX-9,nozzleY+2);
+for(let y=nozzleY+2;y<=basinY+2;y+=6){
+const wob=Math.sin(y*0.14-t*9)*1.4;
+const taper=Math.max(4.5,9-(y-nozzleY)*0.035);
+ctx.lineTo(nozzleX-taper+wob,y);
+}
+for(let y=basinY+2;y>=nozzleY+2;y-=6){
+const wob=Math.sin(y*0.14-t*9+1)*1.4;
+const taper=Math.max(4.5,9-(y-nozzleY)*0.035);
+ctx.lineTo(nozzleX+taper+wob,y);
+}
+ctx.closePath();ctx.fill();
+if(Math.random()<0.45)ripples.push({x:nozzleX+(Math.random()-.5)*6,rx:4,a:0.65});
+if(Math.random()<0.55)splashes.push({x:nozzleX+(Math.random()-.5)*10,y:basinY,vx:(Math.random()-.5)*3.2,vy:-1.5-Math.random()*2.5,r:1+Math.random()*1.6,a:0.9});
+}else{
+if(dripCooldown>0){dripCooldown--;}
+else{
+swell+=0.015;
+const rx=Math.min(6.4,2.2+swell*4.6);
+const ry=Math.min(9.5,2.0+swell*7.8);
+const neck=swell>0.65?(swell-0.65)*24:0;
+const dy=nozzleY+1+ry+neck*0.5;
+drawDropShape(nozzleX,dy,rx,ry,neck);
+if(swell>=1){
+drops.push({x:nozzleX,y:dy,vy:1.1,rx:5.6,ry:7.6});
+swell=0;dripCooldown=18;
+}
+}
+}
+
+for(let i=drops.length-1;i>=0;i--){
+const d=drops[i];
+d.vy+=0.34;
+d.y+=d.vy;
+const stretch=Math.min(1.45,1+d.vy*0.045);
+drawDropShape(d.x,d.y,d.rx/Math.sqrt(stretch),d.ry*stretch,d.vy*0.9);
+if(d.y+d.ry>=basinY){
+ripples.push({x:d.x,rx:5,a:0.85});
+for(let k=0;k<7;k++){
+const ang=-Math.PI*(0.15+Math.random()*0.7);
+const spd=1.6+Math.random()*2.6;
+splashes.push({x:d.x+(Math.random()-.5)*6,y:basinY,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,r:1.1+Math.random()*1.5,a:0.95});
+}
+drops.splice(i,1);
+}
+}
+
+for(let i=splashes.length-1;i>=0;i--){
+const sp=splashes[i];
+sp.vy+=0.22;sp.x+=sp.vx;sp.y+=sp.vy;sp.a-=0.025;
+if(sp.a<=0||sp.y>basinY+4){splashes.splice(i,1);continue;}
+ctx.beginPath();ctx.arc(sp.x,sp.y,sp.r,0,Math.PI*2);
+ctx.fillStyle=`rgba(210,248,255,${sp.a})`;ctx.fill();
+}
+
+simRAF=requestAnimationFrame(frame);
+}
+simRAF=requestAnimationFrame(frame);
+}
+
+function toggleSim(){
+simFlow=!simFlow;
+const b=$('simBadge');
+if(b)b.textContent=simFlow?'🚰 Valve: Open Flow (Click to Drip)':'💧 Valve: Slow Drip (Click to Open)';
+}
 
 function fmtKePhone(ph){
 const d=String(ph).replace(/\D/g,'');
@@ -156,9 +396,9 @@ ${S.sms.length?`<div class="w" style="margin-top:10px"><table><tr><th>Time<th>Ac
 ${F('addhq','Add Headquarters',I('city','City / Branch Title (e.g. Nakuru Regional HQ)'),I('addr','Physical / Postal Address'),I('ph','Official Phone Number'))}
 <div class="w"><table><tr><th>City / Branch<th>Address<th>Phone<th>Action${S.hqs.map(h=>`<tr><td><b>${e(h.city)}</b><td>${e(h.addr)}<td>${e(h.ph)}<td><button class="s bad" onclick="delHq(${h.id})">Remove</button>`).join('')}</table></div>
 </div>
-<div class="card"><h3>🖼️ Company Branding &amp; Images</h3><p class="m">Upload your company display banner (shown on the login/welcome screen) and your logo (shown on every receipt and header).</p>
-<label>First Screen Display Image (Banner)<input type="file" accept="image/*" onchange="upImg(this,'banner')"></label>
-${S.cfg.banner?`<img src="${S.cfg.banner}" class="banner" style="max-height:110px"><button class="s o" onclick="clrImg('banner')">Remove Banner</button>`:''}
+<div class="card"><h3>🖼️ Company Branding &amp; Images</h3><p class="m">Upload your company banner (displayed alongside the live water simulation on the welcome screen) and your logo for receipts and headers.</p>
+<label>Welcome Screen Banner Image<input type="file" accept="image/*" onchange="upImg(this,'banner')"></label>
+${S.cfg.banner?`<img src="${S.cfg.banner}" style="max-height:110px;border-radius:10px;margin:6px 0;display:block"><button class="s o" onclick="clrImg('banner')">Remove Banner</button>`:''}
 <label>Receipt &amp; Header Logo<input type="file" accept="image/*" onchange="upImg(this,'logo')"></label>
 ${S.cfg.logo?`<div style="margin:6px 0"><img src="${S.cfg.logo}" class="r-logo"> <button class="s o" onclick="clrImg('logo')">Remove Logo</button></div>`:''}
 </div>
@@ -177,6 +417,7 @@ pw:()=>'<h2>Change password</h2>'+F('chpw','Change password',I('o','Current pass
 };
 
 function render(){
+if(simRAF){cancelAnimationFrame(simRAF);simRAF=null;}
 const pCnt=S.pend.length?` (${S.pend.length})`:'';
 let T;
 if(!ses){
@@ -195,9 +436,25 @@ $('who').textContent=ses?(ses.r=='a'?'Admin: ':ses.r=='s'?'Staff: ':'')+ses.id:'
 $('nav').innerHTML=T.map(x=>`<button class="${x[0]==tab?'on':''}" onclick="tab='${x[0]}';render()">${x[1]}</button>`).join('');
 
 if(!ses){
-$('app').className='split';
-const heroTop=S.cfg.banner?`<img src="${S.cfg.banner}" class="banner" alt="Maji Safi Display">`:'<div class="logo">💧</div>';
-$('app').innerHTML=`<div class="card hero">${heroTop}<h1>Maji Safi</h1><p class="m">Clean water, simple billing.</p>${V[tab]()}</div><div>${hqBoard()}</div>`;
+$('app').className='welcome-stack';
+const simBlock=`<div class="sim-wrap" onclick="toggleSim()" title="Click to toggle water valve"><canvas id="waterSim"></canvas><span class="sim-badge" id="simBadge">${simFlow?'🚰 Valve: Open Flow (Click to Drip)':'💧 Valve: Slow Drip (Click to Open)'}</span></div>`;
+const bannerBlock=S.cfg.banner?`<div class="banner-box"><img src="${S.cfg.banner}" alt="Maji Safi Banner"><div class="banner-cap">💧 Reliable Clean Water Supply &amp; Smart Digital Billing</div></div>`:'';
+$('app').innerHTML=`
+<section class="showcase">
+<h1 class="showcase-title">Welcome to Maji Safi Water Utility</h1>
+<p class="showcase-sub">Clean water, transparent metering, and effortless digital billing across Kenya.</p>
+<div class="showcase-media ${S.cfg.banner?'dual':''}">
+${bannerBlock}
+${simBlock}
+</div>
+</section>
+<section class="card auth-box">
+${V[tab]()}
+</section>
+<section>
+${hqBoard()}
+</section>`;
+startWaterSim();
 }else{
 $('app').className='';
 $('app').innerHTML=V[tab]();
