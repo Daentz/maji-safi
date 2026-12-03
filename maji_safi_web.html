@@ -70,6 +70,25 @@ main,#out{max-width:1080px;margin:auto;padding:22px 16px}
 .hq-item b{color:var(--p);display:flex;align-items:center;gap:6px;font-size:15px;margin-bottom:4px}
 .hq-ph{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:8px;background:var(--c);border:1px solid var(--b);font-weight:600;font-size:12.5px;color:var(--t);text-decoration:none}
 
+/* Cash Flow & Analytics UI */
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin:12px 0}
+.cf-tile{background:var(--bg);border:1px solid var(--b);border-radius:13px;padding:13px 14px}
+.cf-tile small{display:block;color:var(--m);font-size:12.5px;font-weight:600}
+.cf-tile b{display:block;font-size:20px;margin-top:2px;color:var(--t)}
+.cf-split{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:14px}
+@media(max-width:820px){.cf-split{grid-template-columns:1fr}}
+.cf-box{background:var(--bg);border:1px solid var(--b);border-radius:14px;padding:15px}
+.prog-row{margin:10px 0}
+.prog-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+.prog-bar{height:9px;background:var(--c);border:1px solid var(--b);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:99px}
+.audit-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 12px}
+.audit-bar select{width:auto;min-width:200px;margin:0;padding:8px 12px}
+
+.pay-guide{background:var(--bg);border:1px solid var(--b);border-radius:13px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.pay-guide ol{margin:6px 0 0;padding-left:20px}
+.pay-guide li{margin:4px 0}
+
 .r-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--b);padding-bottom:10px;margin-bottom:12px}
 .r-logo{height:48px;width:48px;object-fit:contain;border-radius:8px}
 .h-logo{height:28px;width:28px;object-fit:contain;border-radius:6px;background:#fff;padding:2px}
@@ -90,12 +109,12 @@ button.s{padding:5px 12px;font-size:13px}button.o{background:none;color:var(--p)
 footer{max-width:1080px;margin:auto;padding:8px 16px 70px;color:var(--m);font-size:13px;text-align:center}
 @media print{header,nav,button,form,footer,#msg,.no-print{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;border:1px solid #ccc}}
 </style></head><body>
-<header><b id="brand" ondblclick="toggleStaffMode()">💧 Maji Safi Water Utility</b><span id="who"></span><button onclick="th()" title="Light / dark">🌓</button><button id="lo" hidden onclick="ses=null;tab='';render()">Logout</button></header>
+<header><b id="brand" ondblclick="toggleStaffMode()">💧 Maji Safi Water Utility</b><span id="who"></span><button onclick="th()" title="Light / dark">🌓</button><button id="lo" hidden onclick="logout()">Logout</button></header>
 <nav id="nav"></nav><main id="app"></main><div id="out"></div><div id="msg" hidden></div>
 <footer>© 2026 Maji Safi Water Utility • Clean Water &amp; Smart Digital Billing</footer>
 <script>
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
-const K='majisafi',MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');let S=null,ses=null,tab='',fails=0,simRAF=null,simFlow=false,staffMode=new URLSearchParams(location.search).has('staff');
+const K='majisafi',MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');let S=null,ses=null,tab='',fails=0,simRAF=null,simFlow=false,staffMode=new URLSearchParams(location.search).has('staff'),logFilter='all';
 const DEFAULT_HQS=[
 {id:1,city:'Nairobi HQ',addr:'Kampala Rd, Off Enterprise Rd, Industrial Area (P.O. Box 30656-00100)',ph:'+254 703 080 000'},
 {id:2,city:'Mombasa Regional HQ',addr:'Mikindani St, Off Nkrumah Rd, Mombasa Island',ph:'+254 714 906 091'},
@@ -111,7 +130,7 @@ const DEFAULT_HQS=[
 try{S=JSON.parse(localStorage.getItem(K))}catch(x){}
 S=S||{};
 S.done=S.done||[];
-S.staff=S.staff||[];S.cust=S.cust||[];S.pend=S.pend||[];S.tx=S.tx||[];S.req=S.req||[];S.notes=S.notes||[];S.sms=S.sms||[];
+S.staff=S.staff||[];S.cust=S.cust||[];S.pend=S.pend||[];S.tx=S.tx||[];S.req=S.req||[];S.notes=S.notes||[];S.sms=S.sms||[];S.logs=S.logs||[];S.pclaims=S.pclaims||[];
 if(S.staff.length&&!S.staff.some(x=>x.role=='a'))S.staff[0].role='a';
 S.hqs=Array.isArray(S.hqs)?S.hqs:DEFAULT_HQS;
 S.cfg=Object.assign({cur:'KES',pb:'992837',t1:50,t2:85,t3:120,pen:5,banner:'',logo:'',smsUrl:'',smsKey:'',smsSender:'MAJISAFI'},S.cfg);
@@ -123,7 +142,21 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(x){msg('Stor
 function msg(t,ok){const m=$('msg');m.textContent=t;m.className=ok?'ok':'bad';m.hidden=false;clearTimeout(msg.t);msg.t=setTimeout(()=>m.hidden=true,6500)}
 function th(){const r=document.documentElement,d=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark';r.dataset.theme=d?'light':'dark';try{localStorage.setItem('ms-theme',r.dataset.theme)}catch(x){}}
 async function H(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('MajiSafi#'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const L=(a,t,ty,u,v)=>S.tx.push({a,d:new Date().toLocaleString(),i:new Date().toISOString().slice(0,7),t,ty,u,v});
+const L=(a,t,ty,u,v,extra)=>S.tx.push(Object.assign({a,d:new Date().toLocaleString(),i:new Date().toISOString().slice(0,7),t,ty,u,v,by:ses?ses.id:'System'},extra||{}));
+
+function audit(who,role,action,details){
+S.logs.unshift({id:Date.now()+Math.random(),d:new Date().toLocaleString(),ts:Date.now(),u:who,role,action,details});
+if(S.logs.length>300)S.logs.length=300;
+save();
+}
+
+function logout(){
+if(ses&&(ses.r=='s'||ses.r=='a')){
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Logout','Signed out of portal');
+}
+ses=null;tab='';render();
+}
+
 const fc=a=>S.cust.find(c=>c.acc==String(a).trim().toUpperCase());
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};const lu=s=>{let t=0;for(let i=0;i<s.length;i++){let d=+s[s.length-1-i];if(i%2==0){d*=2;if(d>9)d-=9}t+=d}return(10-t%10)%10};function genAcc(){let a;do{const p=String(1000000+rnd(9000000));a='MS-'+p+'-'+lu(p)}while(fc(a));return a}function newRef(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let r='APP-';for(let i=0;i<6;i++)r+=c[rnd(c.length)];return r}
 function calc(p,c,a){const C=S.cfg,u=c-p,b=u<=10?u*C.t1:u<=30?10*C.t1+(u-10)*C.t2:10*C.t1+20*C.t2+(u-30)*C.t3,pen=a>0?a*C.pen/100:0;return{u,b,pen,a,t:b+a+pen}}
@@ -137,11 +170,163 @@ const PW=I('p','Choose your password (min 4 characters)','password')+I('p2','Con
 const regForm=(a,btn)=>F(a,btn,I('name','Full name'),I('id','National ID (6-9 digits)'),I('ph','Phone (e.g. 0712345678)'),I('ad','Address / zone / plot'),I('mt','Meter serial number'),I('rd','Initial meter reading (m³)','number'),PW);
 const bdg=c=>c.arr>0?'<span class="bd bad">Owing</span>':c.arr<0?'<span class="bd wn">Credit</span>':'<span class="bd ok">Paid up</span>';
 const det=c=>`<div class="w"><table>${[['Account',c.acc],['Name',c.name],['National ID',c.id],['Phone',c.ph],['Address',c.ad],['Meter',c.mt],['Last reading',c.cur.toFixed(2)+' m³'],[c.arr<0?'Account credit':'Balance due',M(c.arr)],['Registered',c.date]].map(r=>`<tr><th>${r[0]}<td>${e(r[1])}`).join('')}</table></div>`;
-const hist=a=>{const r=S.tx.filter(t=>t.a==a).reverse();return'<h3>Transaction history</h3>'+(r.length?`<div class="w"><table>${r.map(t=>`<tr><td>${e(t.d)}<td>${e(t.t)}`).join('')}</table></div>`:'<p class="m">No transactions yet.</p>')};
+const hist=a=>{const r=S.tx.filter(t=>t.a==a).reverse();return'<h3>Account Ledger &amp; Transaction History</h3>'+(r.length?`<div class="w"><table><tr><th>Date &amp; Time<th>Transaction Details${r.map(t=>`<tr><td>${e(t.d)}<td>${e(t.t)}${t.by?` <small class="m">(by ${e(t.by)})</small>`:''}`).join('')}</table></div>`:'<p class="m">No posted transactions yet.</p>')};
 const rows=r=>`<div class="w"><table>${r.map(x=>`<tr><th>${x[0]}<td>${e(x[1])}`).join('')}</table></div>`;
 const notes=()=>S.notes.length?'<div class="card"><h3>📢 Notices</h3>'+S.notes.slice(0,3).map(n=>`<div class="nt">${e(n.t)}<br><small class="m">${e(n.d)}</small></div>`).join('')+'</div>':'';
-const rq=r=>`<div class="w"><table><tr><th>Date<th>Account<th>Type<th>Details<th>Status<th>${r.map(x=>`<tr><td>${e(x.d)}<td>${e(x.a)}<td>${e(x.ty)}<td>${e(x.tx)}<td><span class="bd ${x.st=='Open'?'wn':'ok'}">${x.st}</span><td>${(ses.r=='s'||ses.r=='a')&&x.st=='Open'?`<button class="s" onclick="resolve(${x.id})">Resolve</button>`:''}`).join('')}</table></div>`;
+const rq=r=>`<div class="w"><table><tr><th>Date<th>Account<th>Type<th>Details<th>Status<th>${r.map(x=>`<tr><td>${e(x.d)}<td>${e(x.a)}<td>${e(x.ty)}<td>${e(x.tx)}<td><span class="bd ${x.st=='Open'?'wn':'ok'}">${x.st}</span>${x.by?` <small class="m">(${e(x.by)})</small>`:''}<td>${(ses.r=='s'||ses.r=='a')&&x.st=='Open'?`<button class="s" onclick="resolve(${x.id})">Resolve</button>`:''}`).join('')}</table></div>`;
 const hqBoard=()=>`<div class="card"><div class="hq-header"><div><h3 style="margin:0">🇰🇪 Regional Headquarters Across Major Cities in Kenya</h3><p class="m" style="margin:4px 0 0">Visit or call any regional office for new meter connections, inspections, and emergency support.</p></div><span class="bd ok">${S.hqs.length} Active Offices</span></div><div class="hq-grid">${S.hqs.length?S.hqs.map(h=>`<div class="hq-item"><b>📍 ${e(h.city)}</b><div>${e(h.addr)}</div><a class="hq-ph" href="tel:${e(h.ph)}">📞 ${e(h.ph)}</a></div>`).join(''):'<p class="m">No headquarters listed yet.</p>'}</div></div>`;
+
+function custClaimsTable(acc){
+const list=S.pclaims.filter(p=>p.acc==acc).slice().reverse();
+if(!list.length)return'<p class="m">You have not submitted any remote payment claims yet.</p>';
+return`<div class="w"><table>
+<tr><th>Submitted<th>Amount<th>Method<th>Transaction Code<th>Verification Status<th>Receipt / Note
+${list.map(p=>`<tr>
+<td>${e(p.d)}
+<td><b>${M(p.amt)}</b>
+<td>${e(p.m)}
+<td><b>${e(p.ref)}</b>
+<td><span class="bd ${p.st=='Verified'?'ok':p.st=='Rejected'?'bad':'wn'}">${p.st=='Verified'?'✅ Verified & Credited':p.st=='Rejected'?'❌ Rejected':'⏳ Pending Verification'}</span>
+<td>${p.st=='Verified'?`<button class="s o" onclick="viewClaimReceipt(${p.id})">🧾 View Receipt</button> <small class="m">by ${e(p.by)} (${e(p.vDate)})</small>`:p.st=='Rejected'?`<span style="color:var(--bad)">${e(p.why)}</span>`:'<small class="m">Awaiting office confirmation</small>'}
+`).join('')}
+</table></div>`;
+}
+
+function viewClaimReceipt(id){
+const p=S.pclaims.find(x=>x.id==id);
+if(!p||p.st!='Verified')return;
+const c=fc(p.acc);
+$('out').innerHTML='<div class="card">'+rHead('Official Verified Payment Receipt')+rows([
+['Receipt Ref',p.ref],
+['Submitted On',p.d],
+['Verified On',p.vDate],
+['Account',p.acc],
+['Customer',c?c.name:p.name],
+['Payment Method',p.m+' ('+p.ref+')'],
+['Balance Before Payment',M(p.bf)],
+['Amount Paid & Credited',M(p.amt)],
+['Balance After Payment',M(p.af)],
+['Verified By',p.by]
+])+'<button class="o" onclick="print()">🖨 Print Official Receipt</button></div>';
+$('out').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function cashFlowPanel(){
+const bills=S.tx.filter(x=>x.ty=='B'),pays=S.tx.filter(x=>x.ty=='P');
+const totBilled=bills.reduce((s,x)=>s+x.v,0);
+const totColl=pays.reduce((s,x)=>s+x.v,0);
+const netFlow=totColl-totBilled;
+const rate=totBilled>0?Math.min(100,(totColl/totBilled)*100):0;
+const totOw=S.cust.reduce((s,c)=>s+(c.arr>0?c.arr:0),0);
+const totCr=S.cust.reduce((s,c)=>s+(c.arr<0?Math.abs(c.arr):0),0);
+const avgPay=pays.length?totColl/pays.length:0;
+
+const methods=['M-Pesa','Cash','Bank'];
+const mTotals=methods.map(m=>{
+const amt=pays.filter(p=>(p.m||(p.t.includes('M-Pesa')?'M-Pesa':p.t.includes('Bank')?'Bank':'Cash'))==m).reduce((s,x)=>s+x.v,0);
+const pct=totColl>0?(amt/totColl)*100:0;
+return{m,amt,pct};
+});
+
+const months=mo();
+const mRows=months.map(k=>{
+const b=bills.filter(x=>x.i==k).reduce((s,x)=>s+x.v,0);
+const p=pays.filter(x=>x.i==k).reduce((s,x)=>s+x.v,0);
+const r=b>0?Math.round((p/b)*100):0;
+return{lbl:MN[+k.slice(5)-1]+' '+k.slice(2,4),short:MN[+k.slice(5)-1],b,p,net:p-b,r};
+});
+
+const staffColl={};
+pays.forEach(p=>{
+const who=p.by||'System';
+if(!staffColl[who])staffColl[who]={cnt:0,amt:0};
+staffColl[who].cnt++;
+staffColl[who].amt+=p.v;
+});
+const staffRows=Object.entries(staffColl).sort((a,b)=>b[1].amt-a[1].amt);
+
+return`
+<div class="card">
+<div class="hq-header">
+<div><h3 style="margin:0">💹 Advanced Cash Flow &amp; Revenue Analytics</h3><p class="m" style="margin:4px 0 0">Real-time liquidity, collection efficiency, payment channels, and staff verification performance.</p></div>
+<span class="bd ${rate>=80?'ok':rate>=50?'wn':'bad'}">Collection Rate: ${rate.toFixed(1)}%</span>
+</div>
+
+<div class="cf-grid">
+<div class="cf-tile"><small>💵 Total Collected (Inflow)</small><b style="color:var(--ok)">${M(totColl)}</b></div>
+<div class="cf-tile"><small>🧾 Total Billed (Receivables)</small><b>${M(totBilled)}</b></div>
+<div class="cf-tile"><small>⚖️ Net Cash Variance</small><b style="color:${netFlow>=0?'var(--ok)':'var(--bad)'}">${netFlow>=0?'+':'-'}${M(Math.abs(netFlow))}</b></div>
+<div class="cf-tile"><small>🚨 Unpaid Arrears</small><b style="color:var(--bad)">${M(totOw)}</b></div>
+<div class="cf-tile"><small>🎁 Customer Prepayments</small><b style="color:var(--wn)">${M(totCr)}</b></div>
+<div class="cf-tile"><small>📊 Avg Receipt Size (${pays.length})</small><b>${M(avgPay)}</b></div>
+</div>
+
+<div class="cf-split">
+<div class="cf-box">
+<h4 style="margin:0 0 8px">6-Month Billed vs. Collected Trend</h4>
+${bars(mRows.map(x=>[x.short,x.b,x.p]),2)}
+<p class="m" style="margin:4px 0 0;font-size:12.5px"><span style="color:var(--p)">■</span> Billed &nbsp;&nbsp; <span style="color:var(--p2)">■</span> Collected</p>
+</div>
+
+<div class="cf-box">
+<h4 style="margin:0 0 8px">Collections by Payment Channel</h4>
+${mTotals.map(x=>`
+<div class="prog-row">
+<div class="prog-top"><b>${x.m}</b><span>${M(x.amt)} (${x.pct.toFixed(1)}%)</span></div>
+<div class="prog-bar"><div class="prog-fill" style="width:${x.pct.toFixed(1)}%"></div></div>
+</div>`).join('')}
+<h4 style="margin:16px 0 6px">Collections Verified / Recorded by Staff</h4>
+${staffRows.length?`<div class="w"><table><tr><th>Operator<th>Receipts<th>Collected${staffRows.map(r=>`<tr><td><b>${e(r[0])}</b><td>${r[1].cnt}<td>${M(r[1].amt)}`).join('')}</table></div>`:'<p class="m">No payment receipts recorded yet.</p>'}
+</div>
+</div>
+
+<div class="w" style="margin-top:14px">
+<table>
+<tr><th>Month<th>Billed<th>Collected<th>Net Cash Flow<th>Collection Efficiency
+${mRows.slice().reverse().map(x=>`<tr><td><b>${x.lbl}</b><td>${M(x.b)}<td>${M(x.p)}<td style="color:${x.net>=0?'var(--ok)':'var(--bad)'}">${x.net>=0?'+':'-'}${M(Math.abs(x.net))}<td><span class="bd ${x.r>=80?'ok':x.r>=50?'wn':'bad'}">${x.r}%</span>`).join('')}
+</table>
+</div>
+</div>`;
+}
+
+function setLogFilter(v){
+logFilter=v;
+render();
+}
+
+function exportAuditCSV(){
+const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+dl('staff-audit-log.csv',['Timestamp,User,Role,Action,Details'].concat(S.logs.map(l=>[l.d,l.u,l.role,l.action,l.details].map(q).join(','))).join('\n'),'text/csv');
+}
+
+function auditPanel(){
+const staffUsers=[...new Set(S.logs.map(l=>l.u))];
+const filtered=S.logs.filter(l=>{
+if(logFilter=='all')return true;
+if(logFilter=='auth')return l.action=='Login'||l.action=='Logout'||l.action=='Failed Login';
+if(logFilter=='ops')return l.action!='Login'&&l.action!='Logout'&&l.action!='Failed Login';
+return l.u==logFilter;
+});
+const loginCount=S.logs.filter(l=>l.action=='Login').length;
+const lastLogin=S.logs.find(l=>l.action=='Login');
+return`
+<div class="card">
+<div class="hq-header">
+<div><h3 style="margin:0">🕵️ Staff Login &amp; Activity Audit Trail (${S.logs.length})</h3><p class="m" style="margin:4px 0 0">Complete real-time log of every staff login, logout, payment verification, and system operation.</p></div>
+<button class="s o" onclick="exportAuditCSV()">⬇ Export Audit CSV</button>
+</div>
+<div class="audit-bar">
+<select onchange="setLogFilter(this.value)">
+<option value="all" ${logFilter=='all'?'selected':''}>All Activity (${S.logs.length})</option>
+<option value="auth" ${logFilter=='auth'?'selected':''}>Logins &amp; Logouts Only (${loginCount} logins)</option>
+<option value="ops" ${logFilter=='ops'?'selected':''}>Staff Operations Only</option>
+${staffUsers.map(u=>`<option value="${e(u)}" ${logFilter==u?'selected':''}>User: ${e(u)}</option>`).join('')}
+</select>
+${lastLogin?`<span class="m" style="font-size:13px">Latest login: <b>${e(lastLogin.u)}</b> (${e(lastLogin.role)}) at <b>${e(lastLogin.d)}</b></span>`:''}
+</div>
+${filtered.length?`<div class="w" style="max-height:360px;overflow-y:auto"><table><tr><th>Date &amp; Time<th>User<th>Role<th>Event<th>Details${filtered.slice(0,80).map(l=>`<tr><td>${e(l.d)}<td><b>${e(l.u)}</b><td><span class="bd ${l.role=='Admin'?'wn':'ok'}">${e(l.role)}</span><td><span class="bd ${l.action=='Failed Login'?'bad':l.action=='Login'?'ok':'wn'}">${e(l.action)}</span><td>${e(l.details)}`).join('')}</table></div>`:'<p class="m">No recorded logs match this filter yet.</p>'}
+</div>`;
+}
 
 function startWaterSim(){
 if(simRAF)cancelAnimationFrame(simRAF);
@@ -429,20 +614,39 @@ cust:()=>'<h2>Customer Login</h2>'+F('clogin','Log in',I('acc','Account number (
 track:()=>'<h2>Check application status</h2>'+F('track','Check',I('ref','Application reference (e.g. APP-K7Q2XM)'),I('id','National ID number')),
 forgot:()=>'<h2>Reset your password</h2><p class="m">Ask the water office for a one-time reset code, then choose your own password.</p>'+F('forgot','Set new password',I('acc','Account number'),I('id','National ID number'),I('code','Reset code'),I('p','New password (min 4 characters)','password'),I('p2','Confirm new password','password')),
 reg:()=>'<h2>Apply for a water account</h2><p class="m">Fill in your details and set your password. Staff/Admin will verify and assign your account number.</p>'+regForm('reg','Submit application'),
-home:()=>{const m=new Date().toISOString().slice(0,7),sm=t=>S.tx.filter(x=>x.ty==t&&x.i==m).reduce((s,x)=>s+x.v,0),ow=S.cust.reduce((s,c)=>s+(c.arr>0?c.arr:0),0),su=(t,k)=>S.tx.filter(x=>x.ty==t&&x.i==k).reduce((s,x)=>s+x.v,0);
-return`<h2>Welcome, ${e(ses.id)} (${ses.r=='a'?'Admin':'Staff'}) 👋</h2><div class="g">`+[['👥','Active Customers',S.cust.length],['⏳','Pending Approvals',S.pend.length],['💰','Outstanding',M(ow)],['📥','Collected (Month)',M(sm('P'))],['🛠️','Open Requests',S.req.filter(r=>r.st=='Open').length]].map(x=>`<div class="card st">${x[0]}<small>${x[1]}</small><b>${x[2]}</b></div>`).join('')+`</div><div class="card"><h3>Billed vs collected, last 6 months</h3>${bars(mo().map(k=>[MN[+k.slice(5)-1],su('B',k),su('P',k)]),2)}<p class="m"><span style="color:var(--p)">■</span> Billed &nbsp;<span style="color:var(--p2)">■</span> Collected</p></div>`+notes()},
+home:()=>{const m=new Date().toISOString().slice(0,7),sm=t=>S.tx.filter(x=>x.ty==t&&x.i==m).reduce((s,x)=>s+x.v,0),ow=S.cust.reduce((s,c)=>s+(c.arr>0?c.arr:0),0),su=(t,k)=>S.tx.filter(x=>x.ty==t&&x.i==k).reduce((s,x)=>s+x.v,0),pPay=S.pclaims.filter(x=>x.st=='Pending').length;
+return`<h2>Welcome, ${e(ses.id)} (${ses.r=='a'?'Admin':'Staff'}) 👋</h2><div class="g">`+[['👥','Active Customers',S.cust.length],['⏳','Pending Registrations',S.pend.length],['💸','Unverified Payments',pPay],['💰','Outstanding',M(ow)],['📥','Collected (Month)',M(sm('P'))],['🛠️','Open Requests',S.req.filter(r=>r.st=='Open').length]].map(x=>`<div class="card st">${x[0]}<small>${x[1]}</small><b>${x[2]}</b></div>`).join('')+`</div><div class="card"><h3>Billed vs collected, last 6 months</h3>${bars(mo().map(k=>[MN[+k.slice(5)-1],su('B',k),su('P',k)]),2)}<p class="m"><span style="color:var(--p)">■</span> Billed &nbsp;<span style="color:var(--p2)">■</span> Collected</p></div>`+notes()},
 approvals:()=>`<h2>Pending Customer Registrations</h2><div class="card">${S.pend.length?`<div class="w"><table><tr><th>Ref<th>Submitted<th>Name<th>National ID<th>Phone<th>Address<th>Meter<th>Init. Read<th>Action${S.pend.map(p=>`<tr><td><b>${e(p.ref||'-')}</b><td>${e(p.date)}<td>${e(p.name)}<td>${e(p.id)}<td>${e(p.ph)}<td>${e(p.ad)}<td>${e(p.mt)}<td>${p.rd.toFixed(2)} m³<td style="white-space:nowrap"><button class="s" onclick="approve(${p.pid})">Approve &amp; SMS</button> <button class="s bad" onclick="reject(${p.pid})">Reject</button>`).join('')}</table></div>`:'<p class="m">No pending customer applications.</p>'}</div>`,
+verifypay:()=>{
+const pending=S.pclaims.filter(p=>p.st=='Pending');
+const history=S.pclaims.filter(p=>p.st!='Pending').slice().reverse();
+return`<h2>💸 Customer Payment Verification Queue</h2>
+<div class="card">
+<h3>⏳ Pending Customer Payment Claims (${pending.length})</h3>
+<p class="m">Verify incoming M-Pesa / Bank transaction codes submitted remotely by customers. Approving immediately credits the customer's account, issues an official receipt, and sends an SMS confirmation.</p>
+${pending.length?`<div class="w"><table><tr><th>Submitted<th>Account<th>Customer<th>Current Balance<th>Amount Paid<th>Method<th>Transaction Code<th>Action${pending.map(p=>{
+const c=fc(p.acc);
+return`<tr><td>${e(p.d)}<td><b>${e(p.acc)}</b><td>${e(c?c.name:p.name)}<td>${c?M(c.arr):'-'}<td><b style="color:var(--ok)">${M(p.amt)}</b><td>${e(p.m)}<td><b>${e(p.ref)}</b><td style="white-space:nowrap"><button class="s" onclick="verifyClaim(${p.id})">✅ Verify &amp; Credit</button> <button class="s bad" onclick="rejectClaim(${p.id})">Reject</button>`;
+}).join('')}</table></div>`:'<p class="m">No pending customer payment claims awaiting verification.</p>'}
+</div>
+<div class="card">
+<h3>Recent Verified &amp; Rejected Claims</h3>
+${history.length?`<div class="w"><table><tr><th>Submitted<th>Account<th>Customer<th>Amount<th>Method &amp; Code<th>Status<th>Processed By${history.slice(0,25).map(p=>`<tr><td>${e(p.d)}<td>${e(p.acc)}<td>${e(p.name)}<td>${M(p.amt)}<td>${e(p.m)} (${e(p.ref)})<td><span class="bd ${p.st=='Verified'?'ok':'bad'}">${e(p.st)}</span><td>${e(p.by)} (${e(p.vDate)})`).join('')}</table></div>`:'<p class="m">No processed claims yet.</p>'}
+</div>`;
+},
 reg2:()=>'<h2>Direct Customer Registration</h2><p class="m">Assisted registration (activates immediately with a random account number).</p>'+regForm('reg2','Register & Assign Account'),
 bill:()=>'<h2>Meter reading &amp; billing</h2>'+F('bill','Generate bill',I('acc','Account number'),I('cur','Current meter reading (m³)','number')),
-pay:()=>'<h2>Record payment</h2>'+F('pay','Record payment',I('acc','Account number'),I('amt','Amount paid','number'),'<label>Method<select name="m"><option>M-Pesa</option><option>Cash</option><option>Bank</option></select></label>',I('ref','M-Pesa code / bank reference (not needed for cash)','text',0),'<label class="ck"><input type="checkbox" name="ok"> Allow the payment to be stored as account credit (no bill, or amount above the balance)</label>'),
+pay:()=>'<h2>Record walk-in / direct payment</h2><p class="m">Use this for walk-in cash payments or direct office receipts. Remote customer submissions appear under <b>💸 Verify Payments</b>.</p>'+F('pay','Record payment',I('acc','Account number'),I('amt','Amount paid','number'),'<label>Method<select name="m"><option>M-Pesa</option><option>Cash</option><option>Bank</option></select></label>',I('ref','M-Pesa code / bank reference (not needed for cash)','text',0),'<label class="ck"><input type="checkbox" name="ok"> Allow the payment to be stored as account credit (no bill, or amount above the balance)</label>'),
 list:()=>'<h2>Customers</h2>'+F('list','Search / list',I('q','Name or account number (blank = everyone)','text',0),'<label class="ck"><input type="checkbox" name="ow"> Only customers who owe money</label>')+'<button class="o" onclick="csv()">⬇ Export CSV</button>',
 reqs:()=>'<h2>Customer requests</h2><div class="card">'+(S.req.length?rq(S.req.slice().reverse()):'<p class="m">No requests yet.</p>')+'</div>',
 admin:()=>{
 if(ses.r!='a')return'<div class="card"><h3>⛔ Access Denied</h3><p class="m">Only authenticated System Administrators can access this portal.</p></div>';
 return`
 <h2>🛡️ System Administrator Control Panel</h2>
+${auditPanel()}
+${cashFlowPanel()}
 <div class="card"><h3>📲 Automatic SMS Notification Settings &amp; Outbox</h3>
-<p class="m">When an application is approved, the system immediately texts the customer's registered phone number. Leave the Gateway URL blank to automatically open your device's built-in SMS/Messages app, or enter a gateway webhook URL (e.g., Africa's Talking / Twilio / Blessed Texts) for silent API dispatch.</p>
+<p class="m">When an application or payment claim is approved, the system immediately texts the customer's registered phone number. Leave the Gateway URL blank to automatically open your device's built-in SMS/Messages app, or enter a gateway webhook URL (e.g., Africa's Talking / Twilio / Blessed Texts) for silent API dispatch.</p>
 ${F('smscfg','Save SMS Settings',I('smsUrl','SMS Gateway Webhook URL (optional)','url',0,S.cfg.smsUrl),I('smsKey','Gateway API Key / Bearer Token (optional)','password',0,S.cfg.smsKey),I('smsSender','Sender ID','text',0,S.cfg.smsSender))}
 ${S.sms.length?`<div class="w" style="margin-top:10px"><table><tr><th>Time<th>Account<th>Recipient<th>Status<th>Message${S.sms.slice(0,8).map(s=>`<tr><td>${e(s.d)}<td>${e(s.acc)}<td>${e(s.ph)}<td><span class="bd ok">${e(s.mode)}</span><td>${e(s.text)}`).join('')}</table></div>`:''}
 </div>
@@ -463,9 +667,40 @@ ${S.cfg.logo?`<div style="margin:6px 0"><img src="${S.cfg.logo}" class="r-logo">
 ${F('addstaff','Create Account',I('u','Username'),I('p','Password (min 4 characters)','password'),'<label>Account Role<select name="role"><option value="s">Staff (Logs into Staff Tab Only)</option><option value="a">Administrator (Logs into Admin Tab Only)</option></select></label>')}
 <div class="w"><table><tr><th>Username<th>Role<th>Portal Access<th>Action${S.staff.map(s=>`<tr><td>${e(s.u)}<td><span class="bd ${s.role=='a'?'wn':'ok'}">${s.role=='a'?'Admin':'Staff'}</span><td>${s.role=='a'?'Admin Tab':'Staff Tab'}<td>${s.u.toLowerCase()!=ses.id.toLowerCase()?`<button class="s bad" onclick="delStaff('${e(s.u)}')">Delete</button>`:'<small class="m">(Current)</small>'}`).join('')}</table></div>
 </div>`+
-'<div class="card"><h3>💾 Backup</h3><p class="m">Download a copy of all data (including logos and HQs), or restore one.</p><button onclick="dl(\'majisafi-backup.json\',JSON.stringify(S),\'application/json\')">⬇ Download backup</button> <label>Restore from backup file<input type="file" accept=".json" onchange="imp(this)"></label></div>';
+'<div class="card"><h3>💾 Backup</h3><p class="m">Download a copy of all data (including payment claims, logs, logos, and HQs), or restore one.</p><button onclick="dl(\'majisafi-backup.json\',JSON.stringify(S),\'application/json\')">⬇ Download backup</button> <label>Restore from backup file<input type="file" accept=".json" onchange="imp(this)"></label></div>';
 },
-me:()=>{const c=fc(ses.id),u=S.tx.filter(x=>x.a==c.acc&&x.ty=='B').slice(-6).map(x=>[x.d.split(',')[0].slice(0,5),x.u]);return`<div class="card">${rHead(c.name)}<div style="margin-bottom:8px">${bdg(c)}</div>${det(c)}<p>Pay via M-Pesa Paybill <b>${e(S.cfg.pb)}</b>, account <b>${e(c.acc)}</b>.</p><button class="o" onclick="print()">🖨 Print</button></div>`+notes()+(u.length?`<div class="card"><h3>💧 Your water use (m³ per bill)</h3>${bars(u,1)}</div>`:'')+`<div class="card">${hist(c.acc)}</div>`},
+me:()=>{
+const c=fc(ses.id),u=S.tx.filter(x=>x.a==c.acc&&x.ty=='B').slice(-6).map(x=>[x.d.split(',')[0].slice(0,5),x.u]);
+const pendAmt=S.pclaims.filter(p=>p.acc==c.acc&&p.st=='Pending').reduce((s,p)=>s+p.amt,0);
+return`<div class="card">${rHead(c.name)}<div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${bdg(c)}${pendAmt>0?`<span class="bd wn">⏳ ${M(pendAmt)} Pending Verification</span>`:''}</div>${det(c)}<p>Pay remotely via M-Pesa Paybill <b>${e(S.cfg.pb)}</b> (Account: <b>${e(c.acc)}</b>), then submit your M-Pesa code under <b>💳 Pay Bill</b> to update your balance.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="goTab('cpay')">💳 Submit Payment Code</button><button class="o" onclick="print()">🖨 Print Statement</button></div></div>`+
+`<div class="card"><h3>🧾 My Submitted Payments &amp; Verification Status</h3><p class="m">Track your submitted payment codes in real time and print official receipts once verified.</p>${custClaimsTable(c.acc)}</div>`+
+notes()+(u.length?`<div class="card"><h3>💧 Your water use (m³ per bill)</h3>${bars(u,1)}</div>`:'')+`<div class="card">${hist(c.acc)}</div>`;
+},
+cpay:()=>{
+const c=fc(ses.id);
+const pendAmt=S.pclaims.filter(p=>p.acc==c.acc&&p.st=='Pending').reduce((s,p)=>s+p.amt,0);
+return`<h2>💳 Remote Bill Payment &amp; Verification</h2>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+<div><small class="m">${c.arr<0?'Current Account Credit':'Current Balance Due'}</small><div class="big"><b>${M(c.arr)}</b></div></div>
+<div>${bdg(c)}${pendAmt>0?` <span class="bd wn">⏳ ${M(pendAmt)} Pending</span>`:''}</div>
+</div>
+<div class="pay-guide">
+<b>How to pay remotely:</b>
+<ol>
+<li>Go to <b>M-Pesa → Lipa na M-Pesa → Paybill</b> on your phone.</li>
+<li>Enter Business No. <b>${e(S.cfg.pb)}</b> and Account No. <b>${e(c.acc)}</b>.</li>
+<li>Complete the payment, then enter the <b>Amount Paid</b> and <b>M-Pesa / Bank Transaction Code</b> below so the office can verify and update your balance.</li>
+</ol>
+</div>
+${F('submitclaim','Submit Payment for Verification',I('amt','Amount Paid ('+S.cfg.cur+')','number'),'<label>Payment Method<select name="m"><option>M-Pesa</option><option>Bank</option></select></label>',I('ref','Transaction Confirmation Code (e.g. SBL8K92M1P)'))}
+</div>
+<div class="card">
+<h3>🧾 My Submitted Payments &amp; Live Status</h3>
+<p class="m">Once Staff or Admin verifies your transaction code, your balance updates automatically and your official receipt appears below.</p>
+${custClaimsTable(c.acc)}
+</div>`;
+},
 help:()=>'<h2>Report an issue</h2>'+F('req','Send report','<label>Type<select name="ty"><option>Water leak</option><option>No water supply</option><option>Billing query</option><option>Meter problem</option></select></label>','<label>Details<textarea name="tx" rows="3" required></textarea></label>')+'<div class="card"><h3>My reports</h3>'+(S.req.some(r=>r.a==ses.id)?rq(S.req.filter(r=>r.a==ses.id).reverse()):'<p class="m">None yet.</p>')+'</div>',
 pw:()=>'<h2>Change password</h2>'+F('chpw','Change password',I('o','Current password','password'),I('n','New password (min 4 characters)','password'),I('n2','Confirm new password','password'))
 };
@@ -478,16 +713,18 @@ render(true);
 function render(scrollToForm){
 if(simRAF){cancelAnimationFrame(simRAF);simRAF=null;}
 const pCnt=S.pend.length?` (${S.pend.length})`:'';
+const vCnt=S.pclaims.filter(p=>p.st=='Pending').length;
+const vBadge=vCnt?` (${vCnt})`:'';
 let T;
 if(!ses){
 const pub=[['cust','Customer'],['reg','Apply'],['track','Status'],['forgot','Forgot password']];
 T=S.staff.length?(staffMode?[['staff','Staff'],...pub,['adminlogin','🛡️ Admin']]:pub):[['setup','Setup']];
 }else if(ses.r=='a'){
-T=[['admin','🛡️ Admin Panel'],['home','🏠 Dashboard'],['approvals','✅ Approvals'+pCnt],['reg2','➕ Register'],['bill','🧾 Bill'],['pay','💳 Payment'],['list','👥 Customers'],['reqs','🛠️ Requests']];
+T=[['admin','🛡️ Admin Panel'],['home','🏠 Dashboard'],['approvals','✅ Approvals'+pCnt],['verifypay','💸 Verify Payments'+vBadge],['reg2','➕ Register'],['bill','🧾 Bill'],['pay','💵 Walk-in Pay'],['list','👥 Customers'],['reqs','🛠️ Requests']];
 }else if(ses.r=='s'){
-T=[['home','🏠 Home'],['approvals','✅ Approvals'+pCnt],['reg2','➕ Register'],['bill','🧾 Bill'],['pay','💳 Payment'],['list','👥 Customers'],['reqs','🛠️ Requests']];
+T=[['home','🏠 Home'],['approvals','✅ Approvals'+pCnt],['verifypay','💸 Verify Payments'+vBadge],['reg2','➕ Register'],['bill','🧾 Bill'],['pay','💵 Walk-in Pay'],['list','👥 Customers'],['reqs','🛠️ Requests']];
 }else{
-T=[['me','🏠 My account'],['help','🛠️ Report issue'],['pw','🔑 Password']];
+T=[['me','🏠 My account'],['cpay','💳 Pay Bill'],['help','🛠️ Report issue'],['pw','🔑 Password']];
 }
 if(!T.some(x=>x[0]==tab))tab=T[0][0];
 $('brand').innerHTML=(S.cfg.logo?`<img src="${S.cfg.logo}" class="h-logo" alt="Logo">`:'💧')+' Maji Safi Water Utility';
@@ -500,7 +737,7 @@ $('app').className='welcome-stack';
 const simBlock=`<div class="sim-wrap" onclick="toggleSim()" title="Click to toggle water valve"><div class="sim-hud"><span>PIPE LINE #01 • CLEAR</span><span id="simPress">${simFlow?'FLOW: 4.2 L/s • HIGH':'FLOW: 0.4 L/s • STANDBY'}</span></div><canvas id="waterSim"></canvas><span class="sim-badge" id="simBadge">${simFlow?'🚰 Valve: Open Flow (Click to Drip)':'💧 Valve: Slow Drip (Click to Open)'}</span></div>`;
 const bannerBlock=S.cfg.banner
 ?`<div class="banner-box"><img src="${S.cfg.banner}" alt="Maji Safi Banner"><div class="banner-cap">💧 Reliable Clean Water Supply &amp; Smart Digital Billing</div></div>`
-:`<div class="banner-box"><div class="banner-default"><div><span class="bdg-tag">✨ SMART UTILITY PORTAL</span><h3>Pure, Reliable Water Delivered to Every Home</h3><p>Apply online in seconds, track approval in real time, and pay seamlessly via M-Pesa Paybill <b>${e(S.cfg.pb)}</b>.</p></div><div class="banner-features"><div class="bf-item">⚡ Instant Account Tracking</div><div class="bf-item">🧾 Transparent Tiered Rates</div><div class="bf-item">📲 Automated SMS Alerts</div><div class="bf-item">🛡️ SHA-256 Encrypted</div></div></div></div>`;
+:`<div class="banner-box"><div class="banner-default"><div><span class="bdg-tag">✨ SMART UTILITY PORTAL</span><h3>Pure, Reliable Water Delivered to Every Home</h3><p>Apply online in seconds, track approval in real time, and pay seamlessly via M-Pesa Paybill <b>${e(S.cfg.pb)}</b>.</p></div><div class="banner-features"><div class="bf-item">⚡ Instant Account Tracking</div><div class="bf-item">🧾 Transparent Tiered Rates</div><div class="bf-item">💳 Remote M-Pesa Self-Pay</div><div class="bf-item">🛡️ SHA-256 Encrypted</div></div></div></div>`;
 $('app').innerHTML=`
 <section class="hero-stage">
 <div class="hero-top">
@@ -539,15 +776,15 @@ $('app').innerHTML=V[tab]()+'<div id="out"></div>';
 const pwBad=d=>d.p.length<4||d.p!=d.p2;
 const A={};
 A.setup=async d=>{if(/\s/.test(d.u))return msg('Username cannot contain spaces.');if(pwBad(d))return msg('Passwords must match and be at least 4 characters.');
-S.staff.push({u:d.u.trim(),h:await H(d.p),role:'a'});save();ses={r:'a',id:d.u.trim()};tab='admin';render();msg('Admin account created.',1)};
+S.staff.push({u:d.u.trim(),h:await H(d.p),role:'a'});audit(d.u.trim(),'Admin','Login','Initial Admin account created and logged in');ses={r:'a',id:d.u.trim()};tab='admin';render();msg('Admin account created.',1)};
 
 A.alogin=async d=>{if(fails>=3)return msg('Too many failed attempts. Reload the page to try again.');
 const h=await H(d.p),s=S.staff.find(x=>x.u.toLowerCase()==d.u.trim().toLowerCase()&&x.h==h&&x.role=='a');
-if(!s){fails++;return msg('Invalid Admin credentials ('+fails+'/3).')}fails=0;ses={r:'a',id:s.u};tab='admin';render()};
+if(!s){fails++;audit(d.u.trim()||'Unknown','Admin','Failed Login','Failed Admin login attempt ('+fails+'/3)');return msg('Invalid Admin credentials ('+fails+'/3).')}fails=0;audit(s.u,'Admin','Login','Authenticated into Admin Control Panel');ses={r:'a',id:s.u};tab='admin';render()};
 
 A.slogin=async d=>{if(fails>=3)return msg('Too many failed attempts. Reload the page to try again.');
 const h=await H(d.p),s=S.staff.find(x=>x.u.toLowerCase()==d.u.trim().toLowerCase()&&x.h==h&&(x.role||'s')=='s');
-if(!s){fails++;return msg('Invalid Staff credentials ('+fails+'/3).')}fails=0;ses={r:'s',id:s.u};tab='home';render()};
+if(!s){fails++;audit(d.u.trim()||'Unknown','Staff','Failed Login','Failed Staff login attempt ('+fails+'/3)');return msg('Invalid Staff credentials ('+fails+'/3).')}fails=0;audit(s.u,'Staff','Login','Authenticated into Staff Operations Portal');ses={r:'s',id:s.u};tab='home';render()};
 
 A.clogin=async d=>{if(fails>=3)return msg('Too many failed attempts. Reload the page to try again.');
 const c=fc(d.acc),h=await H(d.p);if(!c||c.h!=h){fails++;return msg('Invalid account number or password ('+fails+'/3).')}
@@ -579,7 +816,9 @@ A.reg2=async(d,f)=>{
 const err=await validateReg(d);if(err)return msg(err);
 const mt=d.mt.trim().toUpperCase(),rd=parseFloat(d.rd);
 const c={acc:genAcc(),name:d.name.trim(),id:d.id,ph:d.ph,ad:d.ad.trim(),mt,prev:rd,cur:rd,arr:0,date:new Date().toLocaleString(),h:await H(d.p)};
-S.cust.push(c);save();f.reset();
+S.cust.push(c);
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Direct Registration',`Registered customer ${c.name} (${c.acc}, Meter ${c.mt})`);
+f.reset();
 const smsTxt=`MAJI SAFI: Welcome ${c.name}! Your water account ${c.acc} (Meter ${c.mt}) is ACTIVE. Log in with ${c.acc} & your password. Paybill: ${S.cfg.pb}.`;
 const log=await sendSMS(c.ph,smsTxt,c.acc);
 $('out').innerHTML=`<div class="card">${rHead('Account Activated')}<p>Assigned Account Number: <b class="big">${c.acc}</b></p>${det(c)}<div class="sms-box no-print"><b>📲 Welcome SMS Dispatched to ${e(log.ph)} (${e(log.mode)})</b><p style="margin:6px 0">${e(smsTxt)}</p><button class="s o" onclick="resendSMS('${c.acc}')">📲 Re-send SMS</button></div></div>`;
@@ -590,7 +829,9 @@ const idx=S.pend.findIndex(x=>x.pid==pid);if(idx<0)return;
 const p=S.pend[idx];
 if(S.cust.some(c=>c.id==p.id||c.mt==p.mt))return msg('Conflict: ID or Meter is already active.');
 const c={acc:genAcc(),name:p.name,id:p.id,ph:p.ph,ad:p.ad,mt:p.mt,prev:p.rd,cur:p.rd,arr:0,date:new Date().toLocaleString(),h:p.h};
-S.cust.push(c);S.done.push({ref:p.ref,id:p.id,st:'Approved',acc:c.acc});S.pend.splice(idx,1);save();render();
+S.cust.push(c);S.done.push({ref:p.ref,id:p.id,st:'Approved',acc:c.acc});S.pend.splice(idx,1);
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Approved Application',`Approved ref ${p.ref} for ${c.name} -> Account ${c.acc}`);
+render();
 
 const smsTxt=`MAJI SAFI: Hello ${c.name}, your registration is APPROVED! Your Account No. is ${c.acc} (Meter: ${c.mt}). Log in at Maji Safi portal using ${c.acc} and the password you created. M-Pesa Paybill: ${S.cfg.pb}.`;
 const log=await sendSMS(c.ph,smsTxt,c.acc);
@@ -606,40 +847,113 @@ sendSMS(c.ph,smsTxt,c.acc);
 msg('SMS re-triggered for '+fmtKePhone(c.ph),1);
 }
 
-function reject(pid){const idx=S.pend.findIndex(x=>x.pid==pid);if(idx<0)return;const w=prompt('Reason for rejection (shown to the applicant):');if(!w||!w.trim())return msg('A reason is required to reject.');const p=S.pend[idx];S.done.push({ref:p.ref,id:p.id,st:'Rejected',why:w.trim()});S.pend.splice(idx,1);save();render();msg('Application rejected.',1)}
+function reject(pid){const idx=S.pend.findIndex(x=>x.pid==pid);if(idx<0)return;const w=prompt('Reason for rejection (shown to the applicant):');if(!w||!w.trim())return msg('A reason is required to reject.');const p=S.pend[idx];S.done.push({ref:p.ref,id:p.id,st:'Rejected',why:w.trim()});S.pend.splice(idx,1);audit(ses.id,ses.r=='a'?'Admin':'Staff','Rejected Application',`Rejected ref ${p.ref} (${p.name}): ${w.trim()}`);render();msg('Application rejected.',1)}
+
+A.submitclaim=(d,f)=>{
+if(ses.r!='c')return msg('Customer login required.');
+const c=fc(ses.id);if(!c)return msg('Customer account not found.');
+const amt=parseFloat(d.amt);if(!(amt>=1))return msg('Enter a valid amount paid.');
+const ref=d.ref.trim().toUpperCase();
+if(ref.length<4)return msg('Enter a valid transaction confirmation code.');
+if(S.pclaims.some(x=>x.ref==ref&&x.st!='Rejected')||S.tx.some(x=>x.ref==ref))return msg('This transaction code has already been submitted or verified.');
+const claim={id:Date.now(),acc:c.acc,name:c.name,d:new Date().toLocaleString(),amt,m:d.m,ref,st:'Pending',by:'',vDate:'',why:'',bf:0,af:0};
+S.pclaims.push(claim);
+audit(c.acc,'Customer','Submitted Payment Claim',`${c.name} (${c.acc}) submitted ${M(amt)} via ${d.m} (Code: ${ref})`);
+render();
+$('out').innerHTML='<div class="card">'+rHead('Payment Claim Submitted')+rows([
+['Status','⏳ Pending Staff / Admin Verification'],
+['Submitted On',claim.d],
+['Account',c.acc],
+['Customer',c.name],
+['Amount Claimed',M(amt)],
+['Method & Code',d.m+' ('+ref+')'],
+['Current Balance',M(c.arr)+' (updates automatically upon verification)']
+])+'<p class="m">You can track verification progress right on this page or under <b>My account</b>.</p><button class="o" onclick="print()">🖨 Print Submission Slip</button></div>';
+msg('Payment code '+ref+' submitted for verification.',1);
+};
+
+async function verifyClaim(id){
+if(ses.r!='s'&&ses.r!='a')return msg('Staff or Admin access required.');
+const p=S.pclaims.find(x=>x.id==id);
+if(!p||p.st!='Pending')return;
+const c=fc(p.acc);if(!c)return msg('Customer account not found.');
+const bf=c.arr;
+c.arr=bf-p.amt;
+p.st='Verified';
+p.by=ses.id;
+p.vDate=new Date().toLocaleString();
+p.bf=bf;
+p.af=c.arr;
+L(c.acc,`PAYMENT: ${M(p.amt)} via ${p.m} (${p.ref}), balance ${M(c.arr)}`,'P',0,p.amt,{m:p.m,ref:p.ref,by:ses.id});
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Verified Payment',`Verified ${M(p.amt)} (${p.m} ${p.ref}) for ${c.acc} (${c.name})`);
+render();
+
+const smsTxt=`MAJI SAFI: Payment of ${M(p.amt)} (Ref: ${p.ref}) for account ${c.acc} has been VERIFIED. New balance: ${M(c.arr)}. Thank you!`;
+const log=await sendSMS(c.ph,smsTxt,c.acc);
+
+$('out').innerHTML='<div class="card">'+rHead('Official Verified Payment Receipt')+rows([
+['Verified On',p.vDate],
+['Account',c.acc],
+['Customer',c.name],
+['Balance Before',M(bf)],
+['Amount Verified',M(p.amt)],
+['Method & Code',p.m+' ('+p.ref+')'],
+['New Balance',M(c.arr)],
+['Verified By',ses.id]
+])+`<div class="sms-box no-print"><b>📲 Confirmation SMS Dispatched to ${e(log.ph)} (${e(log.mode)})</b><p style="margin:6px 0">${e(smsTxt)}</p></div><button class="o" onclick="print()">🖨 Print Receipt</button></div>`;
+msg(`Verified ${M(p.amt)} for ${c.acc}. Customer receipt & balance updated.`,1);
+}
+
+function rejectClaim(id){
+if(ses.r!='s'&&ses.r!='a')return msg('Staff or Admin access required.');
+const p=S.pclaims.find(x=>x.id==id);
+if(!p||p.st!='Pending')return;
+const w=prompt('Reason for rejecting this payment claim (shown to the customer):');
+if(!w||!w.trim())return msg('A reason is required to reject.');
+p.st='Rejected';
+p.by=ses.id;
+p.vDate=new Date().toLocaleString();
+p.why=w.trim();
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Rejected Payment Claim',`Rejected ${M(p.amt)} (${p.ref}) for ${p.acc}: ${w.trim()}`);
+render();
+msg('Payment claim rejected.',1);
+}
 
 A.bill=d=>{const c=fc(d.acc);if(!c)return msg('Account not found.');const cu=parseFloat(d.cur);
 if(!(cu>=c.prev))return msg('Current reading cannot be less than the previous reading ('+c.prev.toFixed(2)+' m³).');
 const b=calc(c.prev,cu,c.arr);
-$('out').innerHTML='<div class="card">'+rHead('Official Billing Statement')+rows([['Customer',c.name],['Account',c.acc],['Meter',c.mt],['Date',new Date().toLocaleString()],['Previous reading',c.prev.toFixed(2)+' m³'],['Current reading',cu.toFixed(2)+' m³'],['Consumption',b.u.toFixed(2)+' m³'],['Water base charge',M(b.b)],['Previous arrears',M(b.a)],['Late penalty ('+S.cfg.pen+'%)',M(b.pen)],['TOTAL AMOUNT DUE',M(b.t)],['Pay via','M-Pesa Paybill '+S.cfg.pb+', account '+c.acc],['Customer Phone',c.ph]])+'<button class="o" onclick="print()">🖨 Print</button></div>';
-L(c.acc,'BILL: used '+b.u.toFixed(2)+' m³, total due '+M(b.t),'B',b.u,b.b+b.pen);c.prev=c.cur=cu;c.arr=b.t;save()};
+$('out').innerHTML='<div class="card">'+rHead('Official Billing Statement')+rows([['Customer',c.name],['Account',c.acc],['Meter',c.mt],['Date',new Date().toLocaleString()],['Previous reading',c.prev.toFixed(2)+' m³'],['Current reading',cu.toFixed(2)+' m³'],['Consumption',b.u.toFixed(2)+' m³'],['Water base charge',M(b.b)],['Previous arrears',M(b.a)],['Late penalty ('+S.cfg.pen+'%)',M(b.pen)],['TOTAL AMOUNT DUE',M(b.t)],['Pay via','M-Pesa Paybill '+S.cfg.pb+', account '+c.acc],['Customer Phone',c.ph],['Issued by',ses.id]])+'<button class="o" onclick="print()">🖨 Print</button></div>';
+L(c.acc,'BILL: used '+b.u.toFixed(2)+' m³, total due '+M(b.t),'B',b.u,b.b+b.pen);c.prev=c.cur=cu;c.arr=b.t;
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Generated Bill',`Billed ${c.acc} (${c.name}) for ${b.u.toFixed(2)} m³ -> ${M(b.t)}`);
+};
 
 A.pay=d=>{const c=fc(d.acc);if(!c)return msg('Account not found.');const a=parseFloat(d.amt);if(!(a>=.01))return msg('Enter a valid amount.');const bf=c.arr;
 if(bf<=0&&!d.ok)return msg('This account has NO outstanding bill. Generate a bill first, or tick the box to store the payment as credit.');
 if(bf>0&&a>bf&&!d.ok)return msg('This is '+M(a-bf)+' MORE than the balance due. Tick the box to store the extra as credit.');
 const ref=(d.ref||'').trim().toUpperCase();if(d.m!='Cash'&&!ref)return msg('Enter the transaction reference.');
 c.arr=bf-a;const rf=ref?' ('+ref+')':'';
-L(c.acc,'PAYMENT: '+M(a)+' via '+d.m+rf+', balance '+M(c.arr),'P',0,a);save();
-$('out').innerHTML='<div class="card">'+rHead('Official Payment Receipt')+rows([['Date',new Date().toLocaleString()],['Account',c.acc],['Customer',c.name],['Balance before',M(bf)],['Amount paid',M(a)],['Method',d.m+rf],['Balance now',M(c.arr)]])+'<button class="o" onclick="print()">🖨 Print</button></div>'};
+L(c.acc,'PAYMENT: '+M(a)+' via '+d.m+rf+', balance '+M(c.arr),'P',0,a,{m:d.m,ref});
+audit(ses.id,ses.r=='a'?'Admin':'Staff','Recorded Walk-in Payment',`Recorded ${M(a)} via ${d.m}${rf} for ${c.acc} (${c.name})`);
+$('out').innerHTML='<div class="card">'+rHead('Official Payment Receipt')+rows([['Date',new Date().toLocaleString()],['Account',c.acc],['Customer',c.name],['Balance before',M(bf)],['Amount paid',M(a)],['Method',d.m+rf],['Balance now',M(c.arr)],['Received by',ses.id]])+'<button class="o" onclick="print()">🖨 Print</button></div>'};
 
 A.list=d=>{const q=(d.q||'').trim().toLowerCase(),r=S.cust.filter(c=>(c.name.toLowerCase().includes(q)||c.acc.toLowerCase()==q)&&(!d.ow||c.arr>0));
 $('out').innerHTML=r.length?`<div class="card"><div class="w"><table><tr><th>Account<th>Name<th>Phone<th>Balance<th>Status<th>${r.map(c=>`<tr><td>${c.acc}<td>${e(c.name)}<td>${e(c.ph)}<td>${M(c.arr)}<td>${bdg(c)}<td><button class="s" onclick="view('${c.acc}')">View</button>`).join('')}</table></div><p>Total outstanding: <b>${M(r.reduce((s,c)=>s+(c.arr>0?c.arr:0),0))}</b> (${r.length} customers)</p></div>`:'<div class="card"><p class="m">No matching customers.</p></div>'};
 function view(a){const c=fc(a);$('out').innerHTML=`<div class="card">${rHead(c.name)}<div style="margin-bottom:8px">${bdg(c)}</div>${det(c)}${hist(c.acc)}<button class="o" onclick="print()">🖨 Print</button></div>`;$('out').scrollIntoView()}
 function csv(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';dl('customers.csv',['Account,Name,ID,Phone,Address,Meter,Balance'].concat(S.cust.map(c=>[c.acc,c.name,c.id,c.ph,c.ad,c.mt,c.arr.toFixed(2)].map(q).join(','))).join('\n'),'text/csv')}
-function resolve(i){const r=S.req.find(x=>x.id==i);if(r){r.st='Resolved';save();render()}}
+function resolve(i){const r=S.req.find(x=>x.id==i);if(r){r.st='Resolved';r.by=ses.id;audit(ses.id,ses.r=='a'?'Admin':'Staff','Resolved Request',`Resolved ${r.ty} for account ${r.a}`);render()}}
 A.req=d=>{S.req.push({id:Date.now(),a:ses.id,d:new Date().toLocaleString(),ty:d.ty,tx:d.tx.trim(),st:'Open'});save();render();msg('Report sent. The water office will follow up.',1)};
 
-A.smscfg=d=>{if(ses.r!='a')return msg('Admin access required.');Object.assign(S.cfg,{smsUrl:(d.smsUrl||'').trim(),smsKey:(d.smsKey||'').trim(),smsSender:(d.smsSender||'MAJISAFI').trim()});save();msg('SMS settings saved.',1)};
-A.addhq=(d,f)=>{if(ses.r!='a')return msg('Admin access required.');S.hqs.push({id:Date.now(),city:d.city.trim(),addr:d.addr.trim(),ph:d.ph.trim()});save();render();msg('Headquarters added.',1)};
-function delHq(id){if(ses.r!='a')return msg('Admin access required.');S.hqs=S.hqs.filter(h=>h.id!=id);save();render();msg('Headquarters removed.')}
+A.smscfg=d=>{if(ses.r!='a')return msg('Admin access required.');Object.assign(S.cfg,{smsUrl:(d.smsUrl||'').trim(),smsKey:(d.smsKey||'').trim(),smsSender:(d.smsSender||'MAJISAFI').trim()});audit(ses.id,'Admin','Updated SMS Config','Modified SMS gateway settings');msg('SMS settings saved.',1)};
+A.addhq=(d,f)=>{if(ses.r!='a')return msg('Admin access required.');S.hqs.push({id:Date.now(),city:d.city.trim(),addr:d.addr.trim(),ph:d.ph.trim()});audit(ses.id,'Admin','Added HQ',`Added ${d.city.trim()}`);render();msg('Headquarters added.',1)};
+function delHq(id){if(ses.r!='a')return msg('Admin access required.');const h=S.hqs.find(x=>x.id==id);S.hqs=S.hqs.filter(h=>h.id!=id);audit(ses.id,'Admin','Removed HQ',`Removed ${h?h.city:id}`);render();msg('Headquarters removed.')}
 
-A.note=(d,f)=>{if(ses.r!='a')return msg('Admin access required.');S.notes.unshift({d:new Date().toLocaleString(),t:d.t.trim()});save();f.reset();msg('Notice posted.',1)};
-A.cfg=d=>{if(ses.r!='a')return msg('Admin access required.');const n=['t1','t2','t3','pen'].map(k=>parseFloat(d[k]));if(n.some(x=>!(x>=0)))return msg('Enter valid numbers.');Object.assign(S.cfg,{cur:d.cur.trim(),pb:d.pb.trim(),t1:n[0],t2:n[1],t3:n[2],pen:n[3]});save();msg('Settings saved.',1)};
-A.reset=async d=>{if(ses.r!='a')return msg('Admin access required.');const c=fc(d.acc);if(!c)return msg('Account not found.');const code=String(100000+rnd(900000));c.rc=await H(code);c.rt=Date.now();save();$('out').innerHTML=`<div class="card"><h3>🔑 One-time reset code</h3><p>Give this code to ${e(c.name)}: <b class="big">${code}</b></p><p class="m">Valid for 24 hours. The customer chooses their own new password under “Forgot password”.</p></div>`};
+A.note=(d,f)=>{if(ses.r!='a')return msg('Admin access required.');S.notes.unshift({d:new Date().toLocaleString(),t:d.t.trim()});audit(ses.id,'Admin','Posted Notice',d.t.trim());f.reset();msg('Notice posted.',1)};
+A.cfg=d=>{if(ses.r!='a')return msg('Admin access required.');const n=['t1','t2','t3','pen'].map(k=>parseFloat(d[k]));if(n.some(x=>!(x>=0)))return msg('Enter valid numbers.');Object.assign(S.cfg,{cur:d.cur.trim(),pb:d.pb.trim(),t1:n[0],t2:n[1],t3:n[2],pen:n[3]});audit(ses.id,'Admin','Updated Tariffs',`Rates: ${n[0]}/${n[1]}/${n[2]}, Penalty: ${n[3]}%`);msg('Settings saved.',1)};
+A.reset=async d=>{if(ses.r!='a')return msg('Admin access required.');const c=fc(d.acc);if(!c)return msg('Account not found.');const code=String(100000+rnd(900000));c.rc=await H(code);c.rt=Date.now();audit(ses.id,'Admin','Issued Reset Code',`Generated password reset code for ${c.acc}`);$('out').innerHTML=`<div class="card"><h3>🔑 One-time reset code</h3><p>Give this code to ${e(c.name)}: <b class="big">${code}</b></p><p class="m">Valid for 24 hours. The customer chooses their own new password under “Forgot password”.</p></div>`};
 A.forgot=async(d,f)=>{const c=fc(d.acc);if(pwBad(d))return msg('Passwords must match and be at least 4 characters.');if(!c||c.id!=d.id.trim()||!c.rc||Date.now()-c.rt>864e5||c.rc!=await H(d.code.trim()))return msg('Details or reset code are not valid.');c.h=await H(d.p);delete c.rc;delete c.rt;save();f.reset();msg('Password changed. You can log in now.',1)};
 A.addstaff=async(d,f)=>{if(ses.r!='a')return msg('Admin access required.');if(/\s/.test(d.u))return msg('Username cannot contain spaces.');if(S.staff.some(s=>s.u.toLowerCase()==d.u.trim().toLowerCase()))return msg('That username is already taken.');if(d.p.length<4)return msg('Password is too short.');
-S.staff.push({u:d.u.trim(),h:await H(d.p),role:d.role=='a'?'a':'s'});save();render();msg((d.role=='a'?'Admin':'Staff')+' account created.',1)};
-function delStaff(u){if(ses.r!='a')return msg('Admin access required.');S.staff=S.staff.filter(s=>s.u.toLowerCase()!=u.toLowerCase());save();render();msg('Account removed.')}
+S.staff.push({u:d.u.trim(),h:await H(d.p),role:d.role=='a'?'a':'s'});audit(ses.id,'Admin','Created Staff Account',`Created ${d.role=='a'?'Admin':'Staff'} user: ${d.u.trim()}`);render();msg((d.role=='a'?'Admin':'Staff')+' account created.',1)};
+function delStaff(u){if(ses.r!='a')return msg('Admin access required.');S.staff=S.staff.filter(s=>s.u.toLowerCase()!=u.toLowerCase());audit(ses.id,'Admin','Deleted Staff Account',`Deleted user: ${u}`);render();msg('Account removed.')}
 A.chpw=async d=>{const c=fc(ses.id);if(c.h!=await H(d.o))return msg('Incorrect current password.');if(d.n.length<4||d.n!=d.n2)return msg('New passwords must match and be at least 4 characters.');c.h=await H(d.n);save();msg('Password changed.',1)};
 
 function upImg(inp,key){
@@ -653,15 +967,15 @@ const maxW=key=='banner'?800:240,scale=Math.min(1,maxW/img.width);
 const cv=document.createElement('canvas');cv.width=img.width*scale;cv.height=img.height*scale;
 cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
 S.cfg[key]=cv.toDataURL(f.type=='image/png'?'image/png':'image/jpeg',0.82);
-save();render();msg('Image updated.',1);
+audit(ses.id,'Admin','Updated Image',`Uploaded new ${key}`);render();msg('Image updated.',1);
 };
 img.src=r.result;
 };
 r.readAsDataURL(f);
 }
-function clrImg(key){if(ses.r!='a')return msg('Admin access required.');S.cfg[key]='';save();render();msg('Image removed.',1)}
+function clrImg(key){if(ses.r!='a')return msg('Admin access required.');S.cfg[key]='';audit(ses.id,'Admin','Removed Image',`Cleared ${key}`);render();msg('Image removed.',1)}
 
-function imp(i){if(ses.r!='a')return msg('Admin access required.');const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cust)||!Array.isArray(d.staff))throw 0;S=d;S.done=S.done||[];S.pend=S.pend||[];S.tx=S.tx||[];S.req=S.req||[];S.notes=S.notes||[];S.sms=S.sms||[];S.hqs=Array.isArray(d.hqs)?d.hqs:DEFAULT_HQS;if(S.staff.length&&!S.staff.some(x=>x.role=='a'))S.staff[0].role='a';S.cfg=Object.assign({cur:'KES',pb:'992837',t1:50,t2:85,t3:120,pen:5,banner:'',logo:'',smsUrl:'',smsKey:'',smsSender:'MAJISAFI'},S.cfg);save();render();msg('Backup restored.',1)}catch(x){msg('That file is not a valid backup.')}};r.readAsText(f)}
+function imp(i){if(ses.r!='a')return msg('Admin access required.');const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cust)||!Array.isArray(d.staff))throw 0;S=d;S.done=S.done||[];S.pend=S.pend||[];S.tx=S.tx||[];S.req=S.req||[];S.notes=S.notes||[];S.sms=S.sms||[];S.logs=S.logs||[];S.pclaims=S.pclaims||[];S.hqs=Array.isArray(d.hqs)?d.hqs:DEFAULT_HQS;if(S.staff.length&&!S.staff.some(x=>x.role=='a'))S.staff[0].role='a';S.cfg=Object.assign({cur:'KES',pb:'992837',t1:50,t2:85,t3:120,pen:5,banner:'',logo:'',smsUrl:'',smsKey:'',smsSender:'MAJISAFI'},S.cfg);audit(ses.id,'Admin','Restored Backup','Restored system database from JSON backup');render();msg('Backup restored.',1)}catch(x){msg('That file is not a valid backup.')}};r.readAsText(f)}
 async function go(ev,a){ev.preventDefault();const f=ev.target;try{await A[a](Object.fromEntries(new FormData(f)),f)}catch(x){msg('Something went wrong. Please try again.')}}
 render(staffMode);
 </script></body></html>
