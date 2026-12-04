@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maji Safi - M-Pesa sandbox test</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:440px;margin:30px auto;padding:0 14px}input,button{display:block;width:100%;padding:11px;margin:8px 0;font:inherit;border-radius:8px;border:1px solid #8886}button{background:#0b86b3;color:#fff;border:0;cursor:pointer;font-weight:600}pre{background:#8882;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word}</style>
+<h2>💧 Maji Safi: M-Pesa STK Push test</h2>
+<input id="acc" placeholder="Account number (e.g. MS-4827193-6)">
+<input id="ph" placeholder="Phone (use the sandbox test number from the portal)">
+<input id="amt" type="number" value="1" min="1">
+<button onclick="pay()">Pay now</button>
+<pre id="out">Ready.</pre>
+<script>
+const o=document.getElementById('out');
+async function pay(){
+  o.textContent='Sending request...';
+  const r=await fetch('/api/stk',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({acc:acc.value,phone:ph.value,amount:+amt.value})});
+  const d=await r.json();
+  if(!r.ok){o.textContent='Error:\n'+JSON.stringify(d,null,2);return}
+  o.textContent='Request accepted. Waiting for confirmation...';
+  for(let i=0;i<30;i++){
+    await new Promise(s=>setTimeout(s,3000));
+    const p=await (await fetch('/api/payment/'+d.checkoutId)).json();
+    if(p.status!=='Pending'){o.textContent=JSON.stringify(p,null,2);return}
+  }
+  o.textContent='Still pending. Check the terminal for a callback and make sure your tunnel is running.';
+}
+</script></html>
